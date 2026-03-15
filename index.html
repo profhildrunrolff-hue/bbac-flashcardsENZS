@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BBAC Flashcards · Biography-Based Art Coaching</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --earth:  #7C6448;
+    --water:  #4A7B8C;
+    --air:    #8A9E7E;
+    --fire:   #C06040;
+    --general:#6B6B78;
+    --bg:     #F5F0E8;
+    --surface:#FDFAF5;
+    --ink:    #2C2820;
+    --ink-2:  #6B6355;
+    --rule:   #DDD5C5;
+    --accent: #8A6E4A;
+    --flip-duration: 0.55s;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 300;
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+  header h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .card-counter {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-left: auto;
+  }
+
+  /* ── Controls ── */
+  .controls {
+    padding: 16px 32px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+  }
+
+  .filter-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-2);
+    margin-right: 4px;
+  }
+
+  .filter-btn {
+    padding: 5px 13px;
+    border-radius: 20px;
+    border: 1.5px solid var(--rule);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+    color: var(--ink-2);
+    letter-spacing: 0.03em;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--ink); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .filter-btn.el-earth.active  { background: var(--earth); border-color: var(--earth); }
+  .filter-btn.el-water.active  { background: var(--water); border-color: var(--water); }
+  .filter-btn.el-air.active    { background: var(--air);   border-color: var(--air); }
+  .filter-btn.el-fire.active   { background: var(--fire);  border-color: var(--fire); }
+
+  .lang-toggle {
+    margin-left: auto;
+    display: flex;
+    gap: 0;
+    border: 1.5px solid var(--rule);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .lang-btn {
+    padding: 5px 14px;
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--ink-2);
+    transition: all 0.18s;
+  }
+  .lang-btn.active { background: var(--ink); color: #fff; }
+
+  /* ── Main stage ── */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    gap: 32px;
+  }
+
+  /* ── Flip Card ── */
+  .scene {
+    width: min(680px, 100%);
+    perspective: 1400px;
+  }
+
+  .card-wrap {
+    position: relative;
+    width: 100%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform var(--flip-duration) cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-wrap.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 40px 44px;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+  }
+
+  .card-face.back {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    transform: rotateY(180deg);
+    background: #FFFDF8;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .element-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .category-tag {
+    font-size: 0.7rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-2);
+  }
+  .side-label {
+    margin-left: auto;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-2);
+    opacity: 0.7;
+  }
+
+  /* element colours for dot */
+  .el-earth { background: var(--earth); }
+  .el-water { background: var(--water); }
+  .el-air   { background: var(--air); }
+  .el-fire  { background: var(--fire); }
+  .el-general { background: var(--general); }
+
+  .card-lang {
+    display: none;
+  }
+  .card-lang.visible { display: block; }
+
+  .card-question {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+    line-height: 1.55;
+    color: var(--ink);
+    flex: 1;
+  }
+  .card-question.zh {
+    font-size: clamp(1rem, 2.2vw, 1.2rem);
+    line-height: 1.8;
+  }
+
+  .flip-hint {
+    margin-top: 28px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-2);
+    opacity: 0.5;
+    text-align: right;
+  }
+
+  .card-answer {
+    font-size: clamp(0.88rem, 1.8vw, 0.97rem);
+    line-height: 1.75;
+    color: var(--ink);
+    flex: 1;
+  }
+  .card-answer.zh {
+    line-height: 2;
+    font-size: clamp(0.88rem, 1.8vw, 0.97rem);
+  }
+
+  .answer-rule {
+    height: 1px;
+    background: var(--rule);
+    margin: 20px 0;
+  }
+
+  /* bilingual back: two sections */
+  .bilingual-back {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    flex: 1;
+  }
+  .bilingual-section { flex: 1; }
+  .bilingual-section + .bilingual-section { margin-top: 20px; }
+  .lang-heading {
+    font-size: 0.65rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-2);
+    margin-bottom: 10px;
+    opacity: 0.7;
+  }
+
+  /* ── Navigation ── */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: min(680px, 100%);
+  }
+
+  .nav-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid var(--rule);
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .nav-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn svg { width: 16px; height: 16px; }
+
+  .progress-bar-wrap {
+    flex: 1;
+    height: 3px;
+    background: var(--rule);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  .shuffle-btn {
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: 1.5px solid var(--rule);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--ink-2);
+    transition: all 0.18s;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .shuffle-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center;
+    color: var(--ink-2);
+    font-size: 0.9rem;
+    padding: 60px 20px;
+  }
+
+  /* ── Footer ── */
+  footer {
+    padding: 16px 32px;
+    border-top: 1px solid var(--rule);
+    font-size: 0.72rem;
+    color: var(--ink-2);
+    letter-spacing: 0.04em;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media (max-width: 500px) {
+    header, .controls { padding: 16px; }
+    .card-face { padding: 28px 24px; min-height: 260px; }
+    main { padding: 24px 16px; }
+    footer { padding: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>BBAC · <em>Diagnostic Flashcards</em></h1>
+  <span class="card-counter" id="counterDisplay">– / –</span>
+</header>
+
+<div class="controls">
+  <span class="filter-label">Filter</span>
+  <button class="filter-btn active" data-filter="all">All</button>
+  <button class="filter-btn el-earth" data-filter="earth">🌍 Earth</button>
+  <button class="filter-btn el-water" data-filter="water">💧 Water</button>
+  <button class="filter-btn el-air"   data-filter="air">🌬 Air</button>
+  <button class="filter-btn el-fire"  data-filter="fire">🔥 Fire</button>
+  <button class="filter-btn" data-filter="general">General</button>
+
+  <div class="lang-toggle">
+    <button class="lang-btn active" data-lang="en">EN</button>
+    <button class="lang-btn" data-lang="zh">中文</button>
+    <button class="lang-btn" data-lang="both">Both</button>
+  </div>
+</div>
+
+<main>
+  <div class="scene" id="scene">
+    <div class="card-wrap" id="cardWrap" onclick="flipCard()">
+
+      <!-- FRONT -->
+      <div class="card-face front" id="cardFront">
+        <div class="card-meta">
+          <span class="element-dot" id="frontDot"></span>
+          <span class="category-tag" id="frontCategory"></span>
+          <span class="side-label">Question</span>
+        </div>
+
+        <!-- English question -->
+        <div class="card-lang" id="frontEN">
+          <p class="card-question" id="questionEN"></p>
+        </div>
+
+        <!-- Chinese question -->
+        <div class="card-lang" id="frontZH">
+          <p class="card-question zh" id="questionZH"></p>
+        </div>
+
+        <!-- Both -->
+        <div class="card-lang" id="frontBoth">
+          <p class="card-question" id="questionBothEN" style="margin-bottom:20px;"></p>
+          <div class="answer-rule"></div>
+          <p class="card-question zh" id="questionBothZH"></p>
+        </div>
+
+        <p class="flip-hint">Tap to reveal answer</p>
+      </div>
+
+      <!-- BACK -->
+      <div class="card-face back" id="cardBack">
+        <div class="card-meta">
+          <span class="element-dot" id="backDot"></span>
+          <span class="category-tag" id="backCategory"></span>
+          <span class="side-label">Answer</span>
+        </div>
+
+        <!-- English answer -->
+        <div class="card-lang" id="backEN">
+          <p class="card-answer" id="answerEN"></p>
+        </div>
+
+        <!-- Chinese answer -->
+        <div class="card-lang" id="backZH">
+          <p class="card-answer zh" id="answerZH"></p>
+        </div>
+
+        <!-- Both -->
+        <div class="card-lang" id="backBoth">
+          <div class="bilingual-back">
+            <div class="bilingual-section">
+              <div class="lang-heading">English</div>
+              <p class="card-answer" id="answerBothEN"></p>
+            </div>
+            <div class="answer-rule"></div>
+            <div class="bilingual-section">
+              <div class="lang-heading">中文</div>
+              <p class="card-answer zh" id="answerBothZH"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.card-wrap -->
+  </div><!-- /.scene -->
+
+  <div class="nav-row">
+    <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" title="Previous">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <polyline points="10 3 5 8 10 13"/>
+      </svg>
+    </button>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+
+    <button class="nav-btn" id="nextBtn" onclick="navigate(1)" title="Next">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <polyline points="6 3 11 8 6 13"/>
+      </svg>
+    </button>
+
+    <button class="shuffle-btn" onclick="shuffleDeck()">Shuffle</button>
+  </div>
+</main>
+
+<footer>
+  <span>Prof. Hildrun Rolff · earth-s institute · BBAC Module 1</span>
+  <span id="footerCategory"></span>
+</footer>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────
+let allCards = [];
+let deck = [];
+let current = 0;
+let lang = 'en';
+let filter = 'all';
+let isFlipped = false;
+
+// ── Load ──────────────────────────────────────────────────────────────────
+async function loadCards() {
+  try {
+    const r = await fetch('cards.json');
+    allCards = await r.json();
+  } catch(e) {
+    // fallback: try same-origin
+    console.warn('Could not load cards.json', e);
+    allCards = [];
+  }
+  applyFilter();
+}
+
+// ── Filter ────────────────────────────────────────────────────────────────
+function applyFilter() {
+  deck = filter === 'all'
+    ? [...allCards]
+    : allCards.filter(c => c.element === filter);
+  current = 0;
+  isFlipped = false;
+  document.getElementById('cardWrap').classList.remove('flipped');
+  renderCard();
+}
+
+// ── Render ────────────────────────────────────────────────────────────────
+const elColours = {
+  earth: 'var(--earth)', water: 'var(--water)',
+  air:   'var(--air)',   fire:  'var(--fire)',
+  general: 'var(--general)'
+};
+
+function renderCard() {
+  if (!deck.length) {
+    document.getElementById('scene').innerHTML =
+      '<p class="empty-state">No cards match this filter.</p>';
+    document.getElementById('counterDisplay').textContent = '0 / 0';
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('prevBtn').disabled = true;
+    document.getElementById('nextBtn').disabled = true;
+    return;
+  }
+
+  const c = deck[current];
+  const col = elColours[c.element] || 'var(--general)';
+
+  // dots + category
+  ['frontDot','backDot'].forEach(id => {
+    document.getElementById(id).style.background = col;
+  });
+  ['frontCategory','backCategory'].forEach(id => {
+    document.getElementById(id).textContent = c.category;
+  });
+
+  // questions
+  document.getElementById('questionEN').textContent    = c.q_en;
+  document.getElementById('questionZH').textContent    = c.q_zh;
+  document.getElementById('questionBothEN').textContent = c.q_en;
+  document.getElementById('questionBothZH').textContent = c.q_zh;
+
+  // answers
+  document.getElementById('answerEN').textContent      = c.a_en;
+  document.getElementById('answerZH').textContent      = c.a_zh;
+  document.getElementById('answerBothEN').textContent  = c.a_en;
+  document.getElementById('answerBothZH').textContent  = c.a_zh;
+
+  // show correct language panels
+  applyLangVisibility();
+
+  // counter + progress
+  const n = current + 1;
+  const total = deck.length;
+  document.getElementById('counterDisplay').textContent = `${n} / ${total}`;
+  document.getElementById('progressFill').style.width  = `${(n / total) * 100}%`;
+  document.getElementById('footerCategory').textContent = c.category;
+
+  // nav buttons
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === deck.length - 1;
+}
+
+function applyLangVisibility() {
+  const panels = ['EN','ZH','Both'];
+  const sides  = ['front','back'];
+  sides.forEach(side => {
+    panels.forEach(p => {
+      const el = document.getElementById(side + p);
+      if (!el) return;
+      const isVisible = (
+        (lang === 'en'   && p === 'EN') ||
+        (lang === 'zh'   && p === 'ZH') ||
+        (lang === 'both' && p === 'Both')
+      );
+      el.classList.toggle('visible', isVisible);
+    });
+  });
+}
+
+// ── Flip ──────────────────────────────────────────────────────────────────
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('cardWrap').classList.toggle('flipped', isFlipped);
+}
+
+// ── Navigate ──────────────────────────────────────────────────────────────
+function navigate(dir) {
+  const next = current + dir;
+  if (next < 0 || next >= deck.length) return;
+  current = next;
+  isFlipped = false;
+  document.getElementById('cardWrap').classList.remove('flipped');
+  renderCard();
+}
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   navigate(-1);
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+});
+
+// ── Shuffle ───────────────────────────────────────────────────────────────
+function shuffleDeck() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  current = 0;
+  isFlipped = false;
+  document.getElementById('cardWrap').classList.remove('flipped');
+  renderCard();
+}
+
+// ── Filter buttons ────────────────────────────────────────────────────────
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filter = btn.dataset.filter;
+    applyFilter();
+  });
+});
+
+// ── Language buttons ──────────────────────────────────────────────────────
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    lang = btn.dataset.lang;
+    applyLangVisibility();
+  });
+});
+
+// ── Init ──────────────────────────────────────────────────────────────────
+loadCards();
+</script>
+</body>
+</html>
